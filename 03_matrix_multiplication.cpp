@@ -2,37 +2,39 @@
 #include <stdexcept>
 #include <vector>
 
+using namespace std;
+
 class Matrix {
 private:
-    std::vector<std::vector<int>> values_;
-    std::size_t rows_;
-    std::size_t cols_;
+    vector<vector<int>> values_;
+    size_t rows_;
+    size_t cols_;
 
 public:
-    Matrix(std::size_t rows, std::size_t cols)
-        : values_(rows, std::vector<int>(cols, 0)), rows_(rows), cols_(cols) {
+    Matrix(size_t rows, size_t cols)
+        : values_(rows, vector<int>(cols, 0)), rows_(rows), cols_(cols) {
         if (rows == 0 || cols == 0) {
-            throw std::invalid_argument("Matrix dimensions must be positive");
+            throw invalid_argument("Matrix dimensions must be positive");
         }
     }
 
-    std::vector<int>& operator[](std::size_t row) {
+    vector<int>& operator[](size_t row) {
         return values_.at(row);
     }
 
-    const std::vector<int>& operator[](std::size_t row) const {
+    const vector<int>& operator[](size_t row) const {
         return values_.at(row);
     }
 
     Matrix operator*(const Matrix& other) const {
         if (cols_ != other.rows_) {
-            throw std::invalid_argument(
+            throw invalid_argument(
                 "Matrix multiplication requires left columns = right rows");
         }
         Matrix product(rows_, other.cols_);
-        for (std::size_t row = 0; row < rows_; ++row) {
-            for (std::size_t col = 0; col < other.cols_; ++col) {
-                for (std::size_t k = 0; k < cols_; ++k) {
+        for (size_t row = 0; row < rows_; ++row) {
+            for (size_t col = 0; col < other.cols_; ++col) {
+                for (size_t k = 0; k < cols_; ++k) {
                     product[row][col] += values_[row][k] * other[k][col];
                 }
             }
@@ -43,9 +45,9 @@ public:
     void display() const {
         for (const auto& row : values_) {
             for (int value : row) {
-                std::cout << value << ' ';
+                cout << value << ' ';
             }
-            std::cout << '\n';
+            cout << '\n';
         }
     }
 };
@@ -62,10 +64,10 @@ int main() {
 
     try {
         const Matrix product = first * second;
-        std::cout << "Product:\n";
+        cout << "Product:\n";
         product.display();
-    } catch (const std::invalid_argument& error) {
-        std::cerr << "Cannot multiply matrices: " << error.what() << '\n';
+    } catch (const invalid_argument& error) {
+        cerr << "Cannot multiply matrices: " << error.what() << '\n';
         return 1;
     }
 }

@@ -1,21 +1,23 @@
 #include <fstream>
 #include <iostream>
 
+using namespace std;
+
 bool isWhitespace(char character) {
     return character == ' ' || character == '\t' || character == '\v' ||
            character == '\n' || character == '\r' || character == '\f';
 }
 
 int main() {
-    std::ifstream input("input.txt", std::ios::binary);
+    ifstream input("input.txt", ios::binary);
     if (!input) {
-        std::cerr << "Could not open input.txt for reading.\n";
+        cerr << "Could not open input.txt for reading.\n";
         return 1;
     }
 
-    std::ofstream output("output.txt", std::ios::binary);
+    ofstream output("output.txt", ios::binary);
     if (!output) {
-        std::cerr << "Could not open output.txt for writing.\n";
+        cerr << "Could not open output.txt for writing.\n";
         return 1;
     }
 
@@ -27,13 +29,13 @@ int main() {
     }
 
     if (!input.eof()) {
-        std::cerr << "An error occurred while reading input.txt.\n";
+        cerr << "An error occurred while reading input.txt.\n";
         return 1;
     }
     if (!output) {
-        std::cerr << "An error occurred while writing output.txt.\n";
+        cerr << "An error occurred while writing output.txt.\n";
         return 1;
     }
 
-    std::cout << "Whitespace removed. Output written to output.txt.\n";
+    cout << "Whitespace removed. Output written to output.txt.\n";
 }

@@ -1,4 +1,7 @@
+#include <algorithm>
 #include <iostream>
+
+using namespace std;
 
 class Second {
 private:
@@ -20,12 +23,12 @@ public:
     explicit First(int value) : value_(value) {}
 
     int greatest(const Second& second) const {
-        return value_ > second.getValue() ? value_ : second.getValue();
+        return max(value_, second.getValue());
     }
 };
 
 int main() {
     const First first(35);
     const Second second(28);
-    std::cout << "Greatest: " << first.greatest(second) << '\n';
+    cout << "Greatest: " << first.greatest(second) << '\n';
 }

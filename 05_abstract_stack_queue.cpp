@@ -3,6 +3,8 @@
 #include <stdexcept>
 #include <vector>
 
+using namespace std;
+
 class List {
 public:
     virtual ~List() = default;
@@ -12,22 +14,22 @@ public:
 
 class Stack : public List {
 private:
-    std::vector<int> values_;
-    std::size_t capacity_;
+    vector<int> values_;
+    size_t capacity_;
 
 public:
-    explicit Stack(std::size_t capacity) : capacity_(capacity) {}
+    explicit Stack(size_t capacity) : capacity_(capacity) {}
 
     void store(int value) override {
         if (values_.size() == capacity_) {
-            throw std::overflow_error("Stack is full");
+            throw overflow_error("Stack is full");
         }
         values_.push_back(value);
     }
 
     int retrieve() override {
         if (values_.empty()) {
-            throw std::underflow_error("Stack is empty");
+            throw underflow_error("Stack is empty");
         }
         const int value = values_.back();
         values_.pop_back();
@@ -37,27 +39,27 @@ public:
 
 class Queue : public List {
 private:
-    std::vector<int> values_;
-    std::size_t capacity_;
-    std::size_t front_ = 0;
-    std::size_t size_ = 0;
+    vector<int> values_;
+    size_t capacity_;
+    size_t front_ = 0;
+    size_t size_ = 0;
 
 public:
-    explicit Queue(std::size_t capacity)
+    explicit Queue(size_t capacity)
         : values_(capacity), capacity_(capacity) {}
 
     void store(int value) override {
         if (size_ == capacity_) {
-            throw std::overflow_error("Queue is full");
+            throw overflow_error("Queue is full");
         }
-        const std::size_t back = (front_ + size_) % capacity_;
+        const size_t back = (front_ + size_) % capacity_;
         values_[back] = value;
         ++size_;
     }
 
     int retrieve() override {
         if (size_ == 0) {
-            throw std::underflow_error("Queue is empty");
+            throw underflow_error("Queue is empty");
         }
         const int value = values_[front_];
         front_ = (front_ + 1) % capacity_;
@@ -72,15 +74,15 @@ int main() {
         stack.store(10);
         stack.store(20);
         stack.store(30);
-    } catch (const std::overflow_error& error) {
-        std::cout << "Stack overflow handled: " << error.what() << '\n';
+    } catch (const overflow_error& error) {
+        cout << "Stack overflow handled: " << error.what() << '\n';
     }
-    std::cout << "Stack (LIFO): " << stack.retrieve() << '\n';
-    std::cout << "Stack (LIFO): " << stack.retrieve() << '\n';
+    cout << "Stack (LIFO): " << stack.retrieve() << '\n';
+    cout << "Stack (LIFO): " << stack.retrieve() << '\n';
     try {
         stack.retrieve();
-    } catch (const std::underflow_error& error) {
-        std::cout << "Stack underflow handled: " << error.what() << '\n';
+    } catch (const underflow_error& error) {
+        cout << "Stack underflow handled: " << error.what() << '\n';
     }
 
     Queue queue(2);
@@ -88,14 +90,14 @@ int main() {
         queue.store(10);
         queue.store(20);
         queue.store(30);
-    } catch (const std::overflow_error& error) {
-        std::cout << "Queue overflow handled: " << error.what() << '\n';
+    } catch (const overflow_error& error) {
+        cout << "Queue overflow handled: " << error.what() << '\n';
     }
-    std::cout << "Queue (FIFO): " << queue.retrieve() << '\n';
-    std::cout << "Queue (FIFO): " << queue.retrieve() << '\n';
+    cout << "Queue (FIFO): " << queue.retrieve() << '\n';
+    cout << "Queue (FIFO): " << queue.retrieve() << '\n';
     try {
         queue.retrieve();
-    } catch (const std::underflow_error& error) {
-        std::cout << "Queue underflow handled: " << error.what() << '\n';
+    } catch (const underflow_error& error) {
+        cout << "Queue underflow handled: " << error.what() << '\n';
     }
 }

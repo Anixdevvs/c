@@ -1,75 +1,99 @@
+#include <array>
 #include <fstream>
 #include <iostream>
 #include <limits>
+#include <type_traits>
+
+using namespace std;
 
 class Student {
+private:
+    array<char, 50> name_{};
+    int age_ = 0;
+    char sex_ = '\0';
+    float height_ = 0.0F;
+    float weight_ = 0.0F;
+
 public:
-    char name[50]{};
-    int age = 0;
-    char sex = '\0';
-    float height = 0.0F;
-    float weight = 0.0F;
+    bool readName(istream& input) {
+        return static_cast<bool>(
+            input.getline(name_.data(), static_cast<streamsize>(name_.size())));
+    }
+
+    bool readDetails(istream& input) {
+        if (!(input >> age_ >> sex_ >> height_ >> weight_)) {
+            return false;
+        }
+        input.ignore(numeric_limits<streamsize>::max(), '\n');
+        return true;
+    }
+
+    void display(ostream& output) const {
+        output << "Name: " << name_.data() << ", Age: " << age_
+               << ", Sex: " << sex_ << ", Height: " << height_
+               << ", Weight: " << weight_ << '\n';
+    }
 };
+
+static_assert(is_trivially_copyable_v<Student>,
+              "Binary object I/O requires a trivially copyable Student");
 
 int main() {
     int count = 0;
-    std::cout << "Number of students: ";
-    if (!(std::cin >> count) || count < 0) {
-        std::cerr << "Enter a non-negative student count.\n";
+    cout << "Number of students: ";
+    if (!(cin >> count) || count < 0) {
+        cerr << "Enter a non-negative student count.\n";
         return 1;
     }
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-    std::ofstream output("students.dat", std::ios::binary);
+    ofstream output("students.dat", ios::binary);
     if (!output) {
-        std::cerr << "Could not open students.dat for writing.\n";
+        cerr << "Could not open students.dat for writing.\n";
         return 1;
     }
 
     for (int index = 0; index < count; ++index) {
         Student student;
-        std::cout << "Student " << index + 1 << " name: ";
-        std::cin.getline(student.name, sizeof(student.name));
-        if (!std::cin) {
-            std::cerr << "Name must fit in 49 characters.\n";
+        cout << "Student " << index + 1 << " name: ";
+        if (!student.readName(cin)) {
+            cerr << "Name must fit in 49 characters.\n";
             return 1;
         }
 
-        std::cout << "Age, sex (M/F), height, weight: ";
-        if (!(std::cin >> student.age >> student.sex >> student.height >>
-              student.weight)) {
-            std::cerr << "Invalid student details.\n";
+        cout << "Age, sex (M/F), height, weight: ";
+        if (!student.readDetails(cin)) {
+            cerr << "Invalid student details.\n";
             return 1;
         }
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
-        output.write(reinterpret_cast<const char*>(&student), sizeof(student));
+        output.write(reinterpret_cast<const char*>(&student),
+                     static_cast<streamsize>(sizeof(student)));
         if (!output) {
-            std::cerr << "Failed to write a student record.\n";
+            cerr << "Failed to write a student record.\n";
             return 1;
         }
     }
     output.close();
     if (!output) {
-        std::cerr << "Failed to close students.dat after writing.\n";
+        cerr << "Failed to close students.dat after writing.\n";
         return 1;
     }
 
-    std::ifstream input("students.dat", std::ios::binary);
+    ifstream input("students.dat", ios::binary);
     if (!input) {
-        std::cerr << "Could not open students.dat for reading.\n";
+        cerr << "Could not open students.dat for reading.\n";
         return 1;
     }
 
-    std::cout << "Student records:\n";
+    cout << "Student records:\n";
     Student student;
-    while (input.read(reinterpret_cast<char*>(&student), sizeof(student))) {
-        std::cout << "Name: " << student.name << ", Age: " << student.age
-                  << ", Sex: " << student.sex << ", Height: " << student.height
-                  << ", Weight: " << student.weight << '\n';
+    while (input.read(reinterpret_cast<char*>(&student),
+                      static_cast<streamsize>(sizeof(student)))) {
+        student.display(cout);
     }
     if (!input.eof() || input.gcount() != 0) {
-        std::cerr << "An error occurred while reading students.dat.\n";
+        cerr << "An error occurred while reading students.dat.\n";
         return 1;
     }
 }

@@ -1,4 +1,7 @@
+#include <algorithm>
 #include <iostream>
+
+using namespace std;
 
 class Second;
 
@@ -24,11 +27,11 @@ public:
 
 // Friend function accesses private members of both classes.
 int greatest(const First& first, const Second& second) {
-    return first.value_ > second.value_ ? first.value_ : second.value_;
+    return max(first.value_, second.value_);
 }
 
 int main() {
     const First first(42);
     const Second second(67);
-    std::cout << "Greatest: " << greatest(first, second) << '\n';
+    cout << "Greatest: " << greatest(first, second) << '\n';
 }
